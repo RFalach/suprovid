@@ -1,0 +1,7 @@
+{
+    "version": "1.0.0",
+    "language": "uk",
+    "theme_color": "#f0f0f0",
+    "default_output_dir": "./reports",
+    "supported_formats": [".txt"]
+}
