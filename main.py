@@ -92,6 +92,10 @@ class PlagiarismApp:
                   bg="#2196F3", fg="white", font=("Arial", 10),
                   width=15).pack()
 
+        tk.Button(frame_save, text="Зберегти як JSON", command=self._save_report_json,
+        bg="#FF9800", fg="white", font=("Arial", 10),
+        width=15).pack(pady=5)
+
         menubar = tk.Menu(self.root)
         help_menu = tk.Menu(menubar, tearoff=0)
         help_menu.add_command(label="Про програму", command=self._show_about)
@@ -197,6 +201,34 @@ class PlagiarismApp:
             messagebox.showerror("Помилка", f"Не вдалося зберегти звіт:\n{e}")
             logger.error(f"Помилка збереження звіту: {e}")
 
+    def _save_report_json(self):
+        if not hasattr(self, 'last_result'):
+            messagebox.showwarning("Увага", "Спочатку виконайте порівняння.")
+            return
+
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        report_filename = f"report_{timestamp}.json"
+        report_path = os.path.join(self.output_dir, report_filename)
+
+        try:
+            report_data = {
+                "program": f"AI Plagiarism Checker v{self.config.get('version', '1.0.0')}",
+                "date": self.last_result['timestamp'],
+                "file1": self.last_result['file1'],
+                "file2": self.last_result['file2'],
+                "similarity_percentage": self.last_result['percentage'],
+                "similarity_coefficient": round(self.last_result['similarity'], 4)
+            }
+            with open(report_path, 'w', encoding='utf-8') as f:
+                json.dump(report_data, f, ensure_ascii=False, indent=4)
+
+            messagebox.showinfo("Успіх", f"JSON-звіт збережено:\n{report_path}")
+            logger.info(f"JSON-звіт збережено: {report_path}")
+
+        except Exception as e:
+            messagebox.showerror("Помилка", f"Не вдалося зберегти JSON-звіт:\n{e}")
+            logger.error(f"Помилка збереження JSON-звіту: {e}")
+
     def _show_about(self):
         version = self.config.get("version", "1.0.0")
         messagebox.showinfo(
@@ -204,7 +236,6 @@ class PlagiarismApp:
             f"AI Plagiarism Checker v{version}\n\n"
             "Призначення: перевірка текстових документів на схожість.\n"
             "Технології: TF-IDF + косинусна подібність.\n\n"
-            "© 2024, Лабораторна робота"
         )
 
 if __name__ == "__main__":
